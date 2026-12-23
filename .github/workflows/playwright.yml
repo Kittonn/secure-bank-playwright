@@ -8,21 +8,51 @@ jobs:
   test:
     timeout-minutes: 60
     runs-on: ubuntu-latest
+    env:
+      BASE_URL: ${{ secrets.BASE_URL }}
+      STANDARD_USER: ${{ secrets.STANDARD_USER }}
+      STANDARD_USER_PASSWORD: ${{ secrets.STANDARD_USER_PASSWORD }}
+      PREMIUM_USER: ${{ secrets.PREMIUM_USER }}
+      PREMIUM_USER_PASSWORD: ${{ secrets.PREMIUM_USER_PASSWORD }}
+      BUSINESS_USER: ${{ secrets.BUSINESS_USER }}
+      BUSINESS_USER_PASSWORD: ${{ secrets.BUSINESS_USER_PASSWORD }}
+      ADMIN_USER: ${{ secrets.ADMIN_USER }}
+      ADMIN_USER_PASSWORD: ${{ secrets.ADMIN_USER_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
+
       - uses: pnpm/action-setup@v6
         with:
           version: 12
           cache: true
+
       - name: Install dependencies
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Check formatting
+        run: pnpm format:check
+
       - name: Install Playwright Browsers
-        run: npx playwright install --with-deps
+        run: pnpm exec playwright install --with-deps chromium
+
       - name: Run Playwright tests
-        run: npx playwright test
+        run: pnpm exec playwright test
+
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
           name: playwright-report
           path: playwright-report/
           retention-days: 30
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-results
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore
