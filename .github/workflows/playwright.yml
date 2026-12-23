@@ -10,13 +10,13 @@ jobs:
     runs-on: ubuntu-latest
     env:
       BASE_URL: ${{ secrets.BASE_URL }}
-      STANDARD_USER: ${{ secrets.STANDARD_USER_USERNAME }}
+      STANDARD_USER_USERNAME: ${{ secrets.STANDARD_USER_USERNAME }}
       STANDARD_USER_PASSWORD: ${{ secrets.STANDARD_USER_PASSWORD }}
-      PREMIUM_USER: ${{ secrets.PREMIUM_USER_USERNAME }}
+      PREMIUM_USER_USERNAME: ${{ secrets.PREMIUM_USER_USERNAME }}
       PREMIUM_USER_PASSWORD: ${{ secrets.PREMIUM_USER_PASSWORD }}
-      BUSINESS_USER: ${{ secrets.BUSINESS_USER_USERNAME }}
+      BUSINESS_USER_USERNAME: ${{ secrets.BUSINESS_USER_USERNAME }}
       BUSINESS_USER_PASSWORD: ${{ secrets.BUSINESS_USER_PASSWORD }}
-      ADMIN_USER: ${{ secrets.ADMIN_USER_USERNAME }}
+      ADMIN_USER_USERNAME: ${{ secrets.ADMIN_USER_USERNAME }}
       ADMIN_USER_PASSWORD: ${{ secrets.ADMIN_USER_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
