@@ -1,5 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 
+import { AddPayeeDialog, type PayeeDetails } from '@/components/AddPayeeDialog';
+
 import { selectOption } from './helpers';
 
 export class SendMoneyPage {
@@ -13,12 +15,7 @@ export class SendMoneyPage {
   readonly confirmButton: Locator;
   readonly successHeading: Locator;
   readonly frozenBanner: Locator;
-  readonly addPayeeDialog: Locator;
-  readonly payeeNameInput: Locator;
-  readonly payeeBankInput: Locator;
-  readonly payeeRoutingInput: Locator;
-  readonly payeeAccountInput: Locator;
-  readonly savePayeeButton: Locator;
+  readonly addPayeeDialog: AddPayeeDialog;
 
   constructor(page: Page) {
     this.page = page;
@@ -31,16 +28,19 @@ export class SendMoneyPage {
     this.confirmButton = this.confirmDialog.getByRole('button', { name: 'Confirm & Send' });
     this.successHeading = page.getByRole('heading', { level: 1, name: /Successfully/i });
     this.frozenBanner = page.getByRole('alert').filter({ hasText: /Sending money is disabled/i });
-    this.addPayeeDialog = page.getByRole('dialog', { name: 'Add New Payee' });
-    this.payeeNameInput = this.addPayeeDialog.getByRole('textbox', { name: 'Payee Name' });
-    this.payeeBankInput = this.addPayeeDialog.getByRole('textbox', { name: 'Bank Name' });
-    this.payeeRoutingInput = this.addPayeeDialog.getByPlaceholder('9-digit routing number');
-    this.payeeAccountInput = this.addPayeeDialog.getByRole('textbox', { name: 'Account Number' });
-    this.savePayeeButton = this.addPayeeDialog.getByRole('button', { name: 'Add Payee' });
+    this.addPayeeDialog = new AddPayeeDialog(page);
   }
 
   async navigateToSendMoney(): Promise<void> {
     await this.page.goto('/bank/send-money');
+  }
+
+  getErrorAlert(message: string): Locator {
+    return this.page.getByRole('alert').filter({ hasText: message });
+  }
+
+  getPayeeOption(name: string): Locator {
+    return this.page.getByRole('option', { name });
   }
 
   async selectFromAccount(accountName: string): Promise<void> {
@@ -51,52 +51,16 @@ export class SendMoneyPage {
     await selectOption(this.page, this.payeeSelect, payeeName);
   }
 
-  async openAddPayeeDialog(): Promise<void> {
+  async addPayee(details: PayeeDetails): Promise<void> {
     await this.addPayeeButton.click();
-    await this.addPayeeDialog.waitFor();
+    await this.addPayeeDialog.submit(details);
   }
 
-  async fillAddPayeeForm(details: {
-    name: string;
-    bank: string;
-    routing: string;
-    account: string;
-  }): Promise<void> {
-    await this.payeeNameInput.fill(details.name);
-    await this.payeeBankInput.fill(details.bank);
-    await this.payeeRoutingInput.fill(details.routing);
-    await this.payeeAccountInput.fill(details.account);
-  }
-
-  async clickAddPayeeButton(): Promise<void> {
-    await this.savePayeeButton.click();
-  }
-
-  async addPayee(details: {
-    name: string;
-    bank: string;
-    routing: string;
-    account: string;
-  }): Promise<void> {
-    await this.openAddPayeeDialog();
-    await this.fillAddPayeeForm(details);
-    await this.clickAddPayeeButton();
-  }
-
-  async clickReviewSendMoneyButton(): Promise<void> {
-    await this.reviewButton.click();
-  }
-
-  async clickConfirmSendMoneyButton(): Promise<void> {
-    await this.confirmDialog.waitFor();
-    await this.confirmButton.click();
-  }
-
-  async completeSend(from: string, payee: string, amount: string): Promise<void> {
+  async send(from: string, payee: string, amount: string): Promise<void> {
     await this.selectFromAccount(from);
     await this.selectPayee(payee);
     await this.amountInput.fill(amount);
-    await this.clickReviewSendMoneyButton();
-    await this.clickConfirmSendMoneyButton();
+    await this.reviewButton.click();
+    await this.confirmButton.click();
   }
 }
