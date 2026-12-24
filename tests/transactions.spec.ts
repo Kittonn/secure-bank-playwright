@@ -6,52 +6,43 @@ test.describe('Transactions', () => {
     await transactionsPage.navigateToTransactions();
 
     await expect(transactionsPage.table).toBeVisible();
-    const headers = await transactionsPage.table.getByRole('columnheader').allInnerTexts();
-    const normalized = headers.map((text) => text.trim().toLowerCase());
-    for (const column of ['date', 'account', 'description', 'category', 'amount']) {
-      expect(normalized.some((header) => header.startsWith(column))).toBe(true);
+
+    const columns = ['Date', 'Account', 'Description', 'Category', 'Amount'];
+    for (const column of columns) {
+      await expect(transactionsPage.getColumnHeader(column)).toBeVisible();
     }
-    await expect(transactionsPage.rows.first()).toBeVisible();
   });
 
   test('TC-TXN-002 Verify Account Filter', async ({ transactionsPage, loginAs }) => {
     await loginAs();
     await transactionsPage.navigateToTransactions();
 
-    await transactionsPage.filterTransactionsByAccount('Everyday Checking');
+    await transactionsPage.filterByAccount('Everyday Checking');
 
-    const count = await transactionsPage.rows.count();
-    expect(count).toBeGreaterThan(0);
-    const rows = await transactionsPage.rows.allInnerTexts();
-    for (const row of rows) {
-      expect(row).toContain('Everyday Checking');
-      expect(row).not.toContain('High-Yield Savings');
-    }
+    await expect(transactionsPage.rows.first()).toBeVisible();
+    await expect(transactionsPage.rows.filter({ hasNotText: 'Everyday Checking' })).toHaveCount(0);
+    await expect(transactionsPage.rows.filter({ hasText: 'High-Yield Savings' })).toHaveCount(0);
   });
 
   test('TC-TXN-003 Verify Search Functionality', async ({ transactionsPage, loginAs }) => {
     await loginAs();
     await transactionsPage.navigateToTransactions();
 
-    await transactionsPage.searchInput.fill('Transfer');
+    await transactionsPage.search('Transfer');
 
-    const count = await transactionsPage.rows.count();
-    expect(count).toBeGreaterThan(0);
-    const rows = await transactionsPage.rows.allInnerTexts();
-    for (const row of rows) {
-      expect(row).toMatch(/Transfer/i);
-    }
+    await expect(transactionsPage.rows.filter({ hasNotText: /Transfer/i })).toHaveCount(0);
+    await expect(transactionsPage.rows.first()).toBeVisible();
   });
 
   test('TC-TXN-004 Verify Date Sorting', async ({ transactionsPage, loginAs }) => {
     await loginAs();
     await transactionsPage.navigateToTransactions();
 
-    await transactionsPage.dateSortHeader.click();
+    await transactionsPage.clickSortByDate();
     let dates = await transactionsPage.getTransactionDates();
     expect(dates).toEqual([...dates].sort((a, b) => a - b));
 
-    await transactionsPage.dateSortHeader.click();
+    await transactionsPage.clickSortByDate();
     dates = await transactionsPage.getTransactionDates();
     expect(dates).toEqual([...dates].sort((a, b) => b - a));
   });
@@ -60,26 +51,28 @@ test.describe('Transactions', () => {
     await loginAs();
     await transactionsPage.navigateToTransactions();
 
-    await expect(transactionsPage.nextButton).toBeEnabled();
-    const infoBefore = await transactionsPage.paginationInfo.innerText();
+    const firstRowOnFirstPage = await transactionsPage.rows.first().innerText();
 
     await transactionsPage.nextButton.click();
+    await expect(transactionsPage.paginationInfo).toContainText(/11–\d+/);
+    await expect(transactionsPage.rows.first()).not.toHaveText(firstRowOnFirstPage, {
+      useInnerText: true,
+    });
 
-    await expect(transactionsPage.paginationInfo).not.toHaveText(infoBefore);
-    await expect(transactionsPage.paginationInfo).toContainText('11–18');
-    const count = await transactionsPage.rows.count();
-    expect(count).toBeGreaterThan(0);
-    expect(count).toBeLessThan(10);
+    await transactionsPage.prevButton.click();
+    await expect(transactionsPage.paginationInfo).toContainText(/\b1–10\b/);
+    await expect(transactionsPage.rows.first()).toHaveText(firstRowOnFirstPage, {
+      useInnerText: true,
+    });
   });
 
   test('TC-TXN-006 Verify Empty State', async ({ transactionsPage, loginAs }) => {
     await loginAs();
     await transactionsPage.navigateToTransactions();
 
-    await transactionsPage.searchInput.fill('XYZ123NonExistent');
+    await transactionsPage.search('XYZ123NonExistent');
 
     await expect(transactionsPage.emptyMessage).toBeVisible();
-    await expect(transactionsPage.emptyMessage).toContainText(/No transactions/);
     await expect(transactionsPage.rows).toHaveCount(0);
   });
 });

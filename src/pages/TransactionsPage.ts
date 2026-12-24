@@ -32,17 +32,24 @@ export class TransactionsPage {
     await this.page.goto('/bank/transactions');
   }
 
-  async filterTransactionsByAccount(accountName: string): Promise<void> {
+  getColumnHeader(name: string): Locator {
+    return this.table.getByRole('columnheader', { name });
+  }
+
+  async filterByAccount(accountName: string): Promise<void> {
     await selectOption(this.page, this.accountSelect, accountName);
   }
 
+  async search(query: string): Promise<void> {
+    await this.searchInput.fill(query);
+  }
+
+  async clickSortByDate(): Promise<void> {
+    await this.dateSortHeader.click();
+  }
+
   async getTransactionDates(): Promise<number[]> {
-    const rows = await this.rows.all();
-    const dates: number[] = [];
-    for (const row of rows) {
-      const text = await row.getByRole('cell').first().innerText();
-      dates.push(new Date(text).getTime());
-    }
-    return dates;
+    const texts = await this.table.getByTestId('all-txn-date').allInnerTexts();
+    return texts.map((text) => Date.parse(text));
   }
 }

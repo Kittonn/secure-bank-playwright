@@ -62,7 +62,7 @@ test.describe('Send Money', () => {
     await expect(sendMoneyPage.getPayeeOption(payee.name)).toBeVisible();
   });
 
-  test('TC-SEND-005 Verify Insufficient Funds', async ({ page, sendMoneyPage, loginAs }) => {
+  test('TC-SEND-005 Verify Insufficient Funds', async ({ sendMoneyPage, loginAs }) => {
     await loginAs();
     await sendMoneyPage.navigateToSendMoney();
 
