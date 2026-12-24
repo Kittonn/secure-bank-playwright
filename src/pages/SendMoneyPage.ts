@@ -1,8 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 
 import { AddPayeeDialog, type PayeeDetails } from '@/components/AddPayeeDialog';
-
-import { selectOption } from './helpers';
+import { selectOption } from '@/utils/selectOption';
 
 export class SendMoneyPage {
   readonly page: Page;

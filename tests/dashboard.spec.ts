@@ -1,5 +1,5 @@
 import { expect, test } from '@/fixtures';
-import { parseCurrency } from '@/pages/helpers';
+import { parseCurrency } from '@/utils/currency';
 
 test.describe('Dashboard', () => {
   test('TC-DASH-001 Verify Dashboard Load', async ({ page, dashboardPage, loginAs }) => {

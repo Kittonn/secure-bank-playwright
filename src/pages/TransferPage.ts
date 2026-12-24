@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 
-import { selectOption } from './helpers';
+import { selectOption } from '@/utils/selectOption';
 
 export class TransferPage {
   readonly page: Page;
