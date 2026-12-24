@@ -4,25 +4,31 @@ import { selectOption } from '@/utils/selectOption';
 
 export class TransferPage {
   readonly page: Page;
+
   readonly fromSelect: Locator;
   readonly toSelect: Locator;
   readonly amountInput: Locator;
   readonly scheduledRadio: Locator;
   readonly scheduledDateInput: Locator;
   readonly reviewButton: Locator;
-  readonly confirmDialog: Locator;
-  readonly confirmButton: Locator;
+
+  readonly dialogConfirm: Locator;
+  readonly dialogConfirmButton: Locator;
 
   constructor(page: Page) {
     this.page = page;
+
     this.fromSelect = page.getByRole('combobox', { name: 'From Account' });
     this.toSelect = page.getByRole('combobox', { name: 'To Account' });
     this.amountInput = page.getByRole('spinbutton', { name: 'Amount' });
     this.scheduledRadio = page.getByRole('radio', { name: 'Schedule for later' });
     this.scheduledDateInput = page.getByLabel('Select date');
     this.reviewButton = page.getByRole('button', { name: 'Review Transfer' });
-    this.confirmDialog = page.getByRole('dialog', { name: 'Confirm Transfer' });
-    this.confirmButton = this.confirmDialog.getByRole('button', { name: 'Confirm Transfer' });
+
+    this.dialogConfirm = page.getByRole('dialog', { name: 'Confirm Transfer' });
+    this.dialogConfirmButton = this.dialogConfirm.getByRole('button', {
+      name: 'Confirm Transfer',
+    });
   }
 
   async navigateToTransfer(): Promise<void> {
@@ -54,7 +60,7 @@ export class TransferPage {
   async transfer(from: string, to: string, amount: string): Promise<void> {
     await this.fillTransferForm(from, to, amount);
     await this.clickReviewTransferButton();
-    await this.confirmButton.click();
+    await this.dialogConfirmButton.click();
   }
 
   async scheduleTransferFor(date: string): Promise<void> {

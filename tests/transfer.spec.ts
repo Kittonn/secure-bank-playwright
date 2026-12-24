@@ -45,7 +45,7 @@ test.describe('Transfer', () => {
     await transferPage.clickReviewTransferButton();
 
     await expect(transferPage.getErrorAlert('Transfer date cannot be in the past')).toBeVisible();
-    await expect(transferPage.confirmDialog).toBeHidden();
+    await expect(transferPage.dialogConfirm).toBeHidden();
   });
 
   test('TC-XFER-006 Verify Transfer Balances Update', async ({
