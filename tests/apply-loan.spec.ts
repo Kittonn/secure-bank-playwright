@@ -65,7 +65,7 @@ test.describe('Apply Loan', () => {
     await expect(firstRow).toContainText(/pending/i);
   });
 
-  test('TC-LOAN-005 Verify Frozen Account Block', async ({ page, applyLoanPage, loginAs }) => {
+  test('TC-LOAN-005 Verify Frozen Account Block', async ({ applyLoanPage, loginAs }) => {
     await loginAs('frozen_user');
     await applyLoanPage.navigateToApplyLoan();
 

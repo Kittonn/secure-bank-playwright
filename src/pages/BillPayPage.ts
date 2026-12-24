@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 
-import { selectOption } from './helpers';
+import { selectOption } from '@/utils/selectOption';
 
 type PaymentDetails = {
   fromAccount: string;

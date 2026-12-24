@@ -1,5 +1,5 @@
 import { expect, test } from '@/fixtures';
-import { addDaysISO, todayISO } from '@/pages/helpers';
+import { getDateOffset, getToday } from '@/utils/date';
 
 test.describe('Bill Pay', () => {
   test('TC-BILL-001 Verify Bill Pay Form Load', async ({ billPayPage, loginAs }) => {
@@ -45,7 +45,7 @@ test.describe('Bill Pay', () => {
       fromAccount: 'Everyday Checking',
       biller: 'City Electric Co.',
       amount: '100.00',
-      date: todayISO(),
+      date: getToday(),
     });
 
     await expect(page).toHaveURL('/bank/bill-pay/confirmation');
@@ -71,7 +71,7 @@ test.describe('Bill Pay', () => {
       fromAccount: 'Everyday Checking',
       biller: 'City Electric Co.',
       amount: '100',
-      date: addDaysISO(5),
+      date: getDateOffset(5),
       memo,
     });
     await expect(page).toHaveURL('/bank/bill-pay/confirmation');
@@ -94,7 +94,7 @@ test.describe('Bill Pay', () => {
       fromAccount: 'Everyday Checking',
       biller: 'City Electric Co.',
       amount: '999999',
-      date: todayISO(),
+      date: getToday(),
     });
 
     await expect(billPayPage.getErrorAlert('Insufficient funds')).toBeVisible();

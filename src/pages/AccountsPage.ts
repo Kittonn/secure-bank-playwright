@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 
-import { parseCurrency, selectOption } from './helpers';
+import { parseCurrency } from '@/utils/currency';
+import { selectOption } from '@/utils/selectOption';
 
 export class AccountsPage {
   readonly page: Page;
