@@ -1,0 +1,61 @@
+import { expect, test as base } from '@playwright/test';
+
+import { authStatePath, type UserName } from '@/config/auth';
+import { AccountsPage } from '@/pages/AccountsPage';
+import { ApplyLoanPage } from '@/pages/ApplyLoanPage';
+import { BillPayPage } from '@/pages/BillPayPage';
+import { DashboardPage } from '@/pages/DashboardPage';
+import { LoginPage } from '@/pages/LoginPage';
+import { SendMoneyPage } from '@/pages/SendMoneyPage';
+import { TransactionsPage } from '@/pages/TransactionsPage';
+import { TransferPage } from '@/pages/TransferPage';
+
+type Fixtures = {
+  loginPage: LoginPage;
+  dashboardPage: DashboardPage;
+  accountsPage: AccountsPage;
+  transferPage: TransferPage;
+  sendMoneyPage: SendMoneyPage;
+  billPayPage: BillPayPage;
+  transactionsPage: TransactionsPage;
+  applyLoanPage: ApplyLoanPage;
+  loginAs: (user?: UserName) => Promise<void>;
+};
+
+export const test = base.extend<Fixtures>({
+  loginPage: async ({ page }, use) => {
+    await use(new LoginPage(page));
+  },
+  dashboardPage: async ({ page }, use) => {
+    await use(new DashboardPage(page));
+  },
+  accountsPage: async ({ page }, use) => {
+    await use(new AccountsPage(page));
+  },
+  transferPage: async ({ page }, use) => {
+    await use(new TransferPage(page));
+  },
+  sendMoneyPage: async ({ page }, use) => {
+    await use(new SendMoneyPage(page));
+  },
+  billPayPage: async ({ page }, use) => {
+    await use(new BillPayPage(page));
+  },
+  transactionsPage: async ({ page }, use) => {
+    await use(new TransactionsPage(page));
+  },
+  applyLoanPage: async ({ page }, use) => {
+    await use(new ApplyLoanPage(page));
+  },
+  loginAs: async ({ context, page }, use) => {
+    await use(async (user = 'standard_user') => {
+      await context.setStorageState(authStatePath(user));
+
+      await page.goto('/bank/dashboard');
+
+      await expect(page).toHaveURL(/\/bank\/dashboard$/);
+    });
+  },
+});
+
+export { expect };
