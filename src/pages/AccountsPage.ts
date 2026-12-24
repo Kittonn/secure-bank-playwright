@@ -5,32 +5,40 @@ import { selectOption } from '@/utils/selectOption';
 
 export class AccountsPage {
   readonly page: Page;
+
   readonly rows: Locator;
   readonly frozenBanner: Locator;
   readonly addAccountButton: Locator;
-  readonly addAccountDialog: Locator;
-  readonly nameInput: Locator;
-  readonly typeSelect: Locator;
-  readonly startingBalanceInput: Locator;
-  readonly termsCheckbox: Locator;
-  readonly saveButton: Locator;
+
+  readonly dialogAddAccount: Locator;
+  readonly dialogAddAccountNameInput: Locator;
+  readonly dialogAddAccountTypeSelect: Locator;
+  readonly dialogAddAccountStartingBalanceInput: Locator;
+  readonly dialogAddAccountTermsCheckbox: Locator;
+  readonly dialogAddAccountSaveButton: Locator;
 
   constructor(page: Page) {
     this.page = page;
+
     const table = page.getByRole('table', { name: 'Accounts' });
     this.rows = table.getByTestId('account-row');
-
     this.frozenBanner = page.getByRole('alert').filter({ hasText: /Account Frozen/i });
-
     this.addAccountButton = page.getByRole('button', { name: 'Add Account' });
-    this.addAccountDialog = page.getByRole('dialog', { name: 'Add New Account' });
-    this.nameInput = this.addAccountDialog.getByRole('textbox', { name: 'Account Name' });
-    this.typeSelect = this.addAccountDialog.getByRole('combobox', { name: 'Account Type' });
-    this.startingBalanceInput = this.addAccountDialog.getByRole('spinbutton');
-    this.termsCheckbox = this.addAccountDialog.getByRole('checkbox', {
+
+    this.dialogAddAccount = page.getByRole('dialog', { name: 'Add New Account' });
+    this.dialogAddAccountNameInput = this.dialogAddAccount.getByRole('textbox', {
+      name: 'Account Name',
+    });
+    this.dialogAddAccountTypeSelect = this.dialogAddAccount.getByRole('combobox', {
+      name: 'Account Type',
+    });
+    this.dialogAddAccountStartingBalanceInput = this.dialogAddAccount.getByRole('spinbutton');
+    this.dialogAddAccountTermsCheckbox = this.dialogAddAccount.getByRole('checkbox', {
       name: 'I accept the terms and conditions',
     });
-    this.saveButton = this.addAccountDialog.getByRole('button', { name: 'Add Account' });
+    this.dialogAddAccountSaveButton = this.dialogAddAccount.getByRole('button', {
+      name: 'Add Account',
+    });
   }
 
   async navigateToAccounts(): Promise<void> {
@@ -74,7 +82,7 @@ export class AccountsPage {
   async addAccount(name: string, type: string, startingBalance: string): Promise<void> {
     await this.addAccountButton.click();
     await this.fillAddAccountForm(name, type, startingBalance);
-    await this.saveButton.click();
+    await this.dialogAddAccountSaveButton.click();
   }
 
   private async fillAddAccountForm(
@@ -82,9 +90,9 @@ export class AccountsPage {
     type: string,
     startingBalance: string,
   ): Promise<void> {
-    await this.nameInput.fill(name);
-    await selectOption(this.page, this.typeSelect, type);
-    await this.startingBalanceInput.fill(startingBalance);
-    await this.termsCheckbox.click();
+    await this.dialogAddAccountNameInput.fill(name);
+    await selectOption(this.page, this.dialogAddAccountTypeSelect, type);
+    await this.dialogAddAccountStartingBalanceInput.fill(startingBalance);
+    await this.dialogAddAccountTermsCheckbox.click();
   }
 }

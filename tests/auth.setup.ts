@@ -23,8 +23,7 @@ for (const name of USERS) {
     const { username, password } = getCredentials(name);
 
     await loginPage.navigateToLogin();
-    await loginPage.fillLoginForm(username, password);
-    await loginPage.clickLoginButton();
+    await loginPage.login(username, password);
 
     await expect(page).toHaveURL(/\/bank\/dashboard/);
 

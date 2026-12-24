@@ -2,16 +2,19 @@ import type { Locator, Page } from '@playwright/test';
 
 export class DashboardPage {
   readonly page: Page;
+
   readonly welcomeMessage: Locator;
   readonly netWorthValue: Locator;
   readonly quickTransfer: Locator;
   readonly quickBillPay: Locator;
   readonly themeToggle: Locator;
+
   readonly recentRows: Locator;
   readonly recentDates: Locator;
 
   constructor(page: Page) {
     this.page = page;
+
     this.welcomeMessage = page.getByRole('heading', { level: 1, name: /Welcome back/i });
     this.netWorthValue = page.getByTestId('stat-card-net-worth-value');
     this.quickTransfer = page.getByRole('link', { name: /Transfer Money/i });

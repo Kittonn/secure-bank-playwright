@@ -25,7 +25,7 @@ test.describe('Send Money', () => {
 
     await sendMoneyPage.addPayee({ ...NEW_PAYEE, routing: '123' });
 
-    await expect(sendMoneyPage.addPayeeDialog.root).toContainText(
+    await expect(sendMoneyPage.dialogAddPayee).toContainText(
       'Routing number must be exactly 9 digits',
     );
   });
@@ -53,7 +53,7 @@ test.describe('Send Money', () => {
     const payee = { ...NEW_PAYEE, name: `Test User ${Date.now()}` };
 
     await sendMoneyPage.addPayee(payee);
-    await expect(sendMoneyPage.addPayeeDialog.root).toBeHidden();
+    await expect(sendMoneyPage.dialogAddPayee).toBeHidden();
     await sendMoneyPage.send('Everyday Checking', payee.name, '25');
     await expect(page).toHaveURL('/bank/send-money/confirmation');
 

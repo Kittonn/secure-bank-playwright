@@ -66,8 +66,7 @@ export class BillPayPage {
   }
 
   async selectBiller(name: string): Promise<void> {
-    await this.billerSearchInput.click();
-    await this.page.getByRole('option', { name: name }).first().click();
+    await selectOption(this.page, this.billerSearchInput, name);
   }
 
   async fillPaymentForm({

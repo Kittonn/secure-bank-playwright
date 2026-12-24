@@ -53,13 +53,13 @@ test.describe('Transactions', () => {
 
     const firstRowOnFirstPage = await transactionsPage.rows.first().innerText();
 
-    await transactionsPage.nextButton.click();
+    await transactionsPage.paginationNextButton.click();
     await expect(transactionsPage.paginationInfo).toContainText(/11–\d+/);
     await expect(transactionsPage.rows.first()).not.toHaveText(firstRowOnFirstPage, {
       useInnerText: true,
     });
 
-    await transactionsPage.prevButton.click();
+    await transactionsPage.paginationPrevButton.click();
     await expect(transactionsPage.paginationInfo).toContainText(/\b1–10\b/);
     await expect(transactionsPage.rows.first()).toHaveText(firstRowOnFirstPage, {
       useInnerText: true,
