@@ -13,24 +13,24 @@ test.describe('Bill Pay', () => {
     await expect(billPayPage.reviewButton).toBeVisible();
   });
 
-  test('TC-BILL-002 Verify Biller Selection', async ({ page, billPayPage, loginAs }) => {
+  test('TC-BILL-002 Verify Biller Selection', async ({ billPayPage, loginAs }) => {
     await loginAs();
     await billPayPage.navigateToBillPay();
 
     await billPayPage.selectBiller('City Electric Co.');
 
-    await expect(page.getByText('City Electric Co.')).toBeVisible();
+    await expect(billPayPage.billerSelectedSummary).toContainText('City Electric Co.');
   });
 
-  test('TC-BILL-003 Verify Add New Biller', async ({ page, billPayPage, loginAs }) => {
+  test('TC-BILL-003 Verify Add New Biller', async ({ billPayPage, loginAs }) => {
     await loginAs();
     await billPayPage.navigateToBillPay();
 
     await billPayPage.addBiller('My New Biller', 'REF-999');
 
     await expect(billPayPage.dialogAddBiller).toBeHidden();
-    await expect(page.getByText('My New Biller')).toBeVisible();
-    await expect(page.getByText('REF-999')).toBeVisible();
+    await expect(billPayPage.billerSelectedSummary).toContainText('My New Biller');
+    await expect(billPayPage.billerSelectedSummary).toContainText('REF-999');
   });
 
   test('TC-BILL-004 Verify Successful Bill Payment', async ({

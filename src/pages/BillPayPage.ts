@@ -15,6 +15,7 @@ export class BillPayPage {
 
   readonly fromSelect: Locator;
   readonly billerSelect: Locator;
+  readonly billerSelectedSummary: Locator;
   readonly addBillerButton: Locator;
   readonly amountInput: Locator;
   readonly paymentDateInput: Locator;
@@ -34,6 +35,7 @@ export class BillPayPage {
 
     this.fromSelect = page.getByRole('combobox', { name: 'From Account' });
     this.billerSelect = page.getByRole('combobox', { name: 'Biller' });
+    this.billerSelectedSummary = page.getByTestId('biller-selected-summary');
     this.addBillerButton = page.getByRole('button', { name: 'Add', exact: true });
     this.amountInput = page.getByRole('spinbutton', { name: 'Amount' });
     this.paymentDateInput = page.getByLabel('Payment Date');
