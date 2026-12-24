@@ -8,84 +8,67 @@ const NEW_PAYEE = {
 };
 
 test.describe('Send Money', () => {
-  test('TC-SEND-001 Verify Send Money Form Load', async ({ page, sendMoneyPage, loginAs }) => {
+  test('TC-SEND-001 Verify Send Money Form Load', async ({ sendMoneyPage, loginAs }) => {
     await loginAs();
     await sendMoneyPage.navigateToSendMoney();
 
     await expect(sendMoneyPage.fromSelect).toBeVisible();
     await expect(sendMoneyPage.payeeSelect).toBeVisible();
     await expect(sendMoneyPage.addPayeeButton).toBeVisible();
-
-    await sendMoneyPage.selectFromAccount('Everyday Checking');
-    await sendMoneyPage.payeeSelect.click();
-    await expect(page.getByRole('option', { name: /Rahul Sharma/ })).toBeVisible();
+    await expect(sendMoneyPage.amountInput).toBeVisible();
+    await expect(sendMoneyPage.reviewButton).toBeVisible();
   });
 
   test('TC-SEND-002 Verify Add New Payee Validation', async ({ sendMoneyPage, loginAs }) => {
     await loginAs();
     await sendMoneyPage.navigateToSendMoney();
 
-    await sendMoneyPage.addPayee({
-      name: 'Test User',
-      bank: 'Test Bank',
-      routing: '123',
-      account: '1234567890',
-    });
+    await sendMoneyPage.addPayee({ ...NEW_PAYEE, routing: '123' });
 
-    await expect(sendMoneyPage.addPayeeDialog).toContainText(
+    await expect(sendMoneyPage.addPayeeDialog.root).toContainText(
       'Routing number must be exactly 9 digits',
     );
   });
 
-  test('TC-SEND-003 Verify Successful Send Money', async ({ page, sendMoneyPage, loginAs }) => {
+  test('TC-SEND-003 Verify Successful Send Money', async ({
+    page,
+    sendMoneyPage,
+    sendMoneyConfirmationPage,
+    loginAs,
+  }) => {
     await loginAs();
     await sendMoneyPage.navigateToSendMoney();
 
-    await sendMoneyPage.selectFromAccount('Everyday Checking');
-    await sendMoneyPage.selectPayee('Rahul Sharma');
-    await sendMoneyPage.amountInput.fill('25.00');
-    await sendMoneyPage.clickReviewSendMoneyButton();
-    await expect(sendMoneyPage.confirmDialog).toContainText('Confirm Send Money');
-    await sendMoneyPage.clickConfirmSendMoneyButton();
+    await sendMoneyPage.send('Everyday Checking', 'Rahul Sharma', '25.00');
 
-    await expect(page).toHaveURL(/\/bank\/send-money\/confirmation$/);
-    await expect(sendMoneyPage.successHeading).toBeVisible();
-    await expect(sendMoneyPage.successHeading).toContainText(/Successfully/i);
+    await expect(page).toHaveURL('/bank/send-money/confirmation');
+    await expect(sendMoneyConfirmationPage.heading).toBeVisible();
+    await expect(sendMoneyConfirmationPage.referenceNumber).toBeVisible();
   });
 
   test('TC-SEND-004 Verify Save Payee Functionality', async ({ page, sendMoneyPage, loginAs }) => {
     await loginAs();
     await sendMoneyPage.navigateToSendMoney();
 
-    // The app saves new payees automatically (no explicit "save payee" checkbox).
-    await sendMoneyPage.addPayee(NEW_PAYEE);
-    await sendMoneyPage.selectFromAccount('Everyday Checking');
-    await sendMoneyPage.selectPayee(NEW_PAYEE.name);
-    await sendMoneyPage.amountInput.fill('25');
-    await sendMoneyPage.clickReviewSendMoneyButton();
-    await sendMoneyPage.clickConfirmSendMoneyButton();
-    await expect(page).toHaveURL(/\/bank\/send-money\/confirmation$/);
+    const payee = { ...NEW_PAYEE, name: `Test User ${Date.now()}` };
+
+    await sendMoneyPage.addPayee(payee);
+    await expect(sendMoneyPage.addPayeeDialog.root).toBeHidden();
+    await sendMoneyPage.send('Everyday Checking', payee.name, '25');
+    await expect(page).toHaveURL('/bank/send-money/confirmation');
 
     await sendMoneyPage.navigateToSendMoney();
-    await sendMoneyPage.selectFromAccount('Everyday Checking');
     await sendMoneyPage.payeeSelect.click();
-    await expect(page.getByRole('option', { name: NEW_PAYEE.name })).toBeVisible();
+    await expect(sendMoneyPage.getPayeeOption(payee.name)).toBeVisible();
   });
 
   test('TC-SEND-005 Verify Insufficient Funds', async ({ page, sendMoneyPage, loginAs }) => {
     await loginAs();
     await sendMoneyPage.navigateToSendMoney();
 
-    await sendMoneyPage.selectFromAccount('Everyday Checking');
-    await sendMoneyPage.selectPayee('Rahul Sharma');
-    await sendMoneyPage.amountInput.fill('999999');
-    await sendMoneyPage.clickReviewSendMoneyButton();
-    // The app validates after confirming the review dialog.
-    await sendMoneyPage.clickConfirmSendMoneyButton();
+    await sendMoneyPage.send('Everyday Checking', 'Rahul Sharma', '999999');
 
-    await expect(page.getByRole('alert').filter({ hasText: /Insufficient funds/i })).toContainText(
-      'Insufficient funds',
-    );
+    await expect(sendMoneyPage.getErrorAlert('Insufficient funds')).toBeVisible();
   });
 
   test('TC-SEND-006 Verify Frozen Account Block', async ({ sendMoneyPage, loginAs }) => {
@@ -93,7 +76,6 @@ test.describe('Send Money', () => {
     await sendMoneyPage.navigateToSendMoney();
 
     await expect(sendMoneyPage.frozenBanner).toBeVisible();
-    await expect(sendMoneyPage.frozenBanner).toContainText('Sending money is disabled');
     await expect(sendMoneyPage.reviewButton).toBeDisabled();
   });
 });

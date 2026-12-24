@@ -36,7 +36,7 @@ test.describe('Transfer', () => {
     await expect(transferConfirmationPage.referenceNumber).toBeVisible();
   });
 
-  test('TC-XFER-005 Verify Scheduled Transfer Flow', async ({ page, transferPage, loginAs }) => {
+  test('TC-XFER-005 Verify Scheduled Transfer Flow', async ({ transferPage, loginAs }) => {
     await loginAs();
     await transferPage.navigateToTransfer();
 
