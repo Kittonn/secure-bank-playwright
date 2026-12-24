@@ -79,16 +79,24 @@ test.describe('Apply Loan', () => {
     await loginAs();
     await applyLoanPage.navigateToApplyLoan();
 
-    const firstRowOnFirstPage = await applyLoanPage.historyRows.first().innerText();
-
-    await expect(applyLoanPage.historyRows).toHaveCount(5);
-    await expect(applyLoanPage.historyInfo).toContainText(/\b1–5\b/);
+    await expect(applyLoanPage.historyInfo).toContainText(/Showing 1–5 of \d+/);
+    await expect(applyLoanPage.historyPrevButton).toBeDisabled();
+    const pageOneIds = await applyLoanPage.getHistoryLoanIds();
+    expect(pageOneIds).toHaveLength(5);
 
     await applyLoanPage.historyNextButton.click();
 
-    await expect(applyLoanPage.historyInfo).toContainText(/6–\d+/);
-    await expect(applyLoanPage.historyRows.first()).not.toHaveText(firstRowOnFirstPage, {
-      useInnerText: true,
-    });
+    await expect(applyLoanPage.historyInfo).toContainText(/Showing 6–\d+ of \d+/);
+    await expect(applyLoanPage.historyPrevButton).toBeEnabled();
+    await expect(applyLoanPage.historyNextButton).toBeDisabled();
+    const pageTwoIds = await applyLoanPage.getHistoryLoanIds();
+    expect(pageTwoIds.length).toBeGreaterThan(0);
+    expect(pageTwoIds.some((id) => pageOneIds.includes(id))).toBe(false);
+
+    await applyLoanPage.historyPrevButton.click();
+
+    await expect(applyLoanPage.historyInfo).toContainText(/Showing 1–5 of \d+/);
+    await expect(applyLoanPage.historyPrevButton).toBeDisabled();
+    expect(await applyLoanPage.getHistoryLoanIds()).toEqual(pageOneIds);
   });
 });

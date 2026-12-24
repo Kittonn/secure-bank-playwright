@@ -32,6 +32,7 @@ export class ApplyLoanPage {
   readonly historyRows: Locator;
   readonly historyInfo: Locator;
   readonly historyNextButton: Locator;
+  readonly historyPrevButton: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -68,6 +69,7 @@ export class ApplyLoanPage {
       .filter({ has: page.getByRole('button', { name: 'Edit Loan' }) });
     this.historyInfo = pagination.getByTestId('loan-history-pagination-info');
     this.historyNextButton = pagination.getByRole('button', { name: 'Next page' });
+    this.historyPrevButton = pagination.getByRole('button', { name: 'Previous page' });
   }
 
   async navigateToApplyLoan(): Promise<void> {
@@ -80,6 +82,12 @@ export class ApplyLoanPage {
 
   getDialogErrorAlert(message: string): Locator {
     return this.dialogApply.getByRole('alert').filter({ hasText: message });
+  }
+
+  async getHistoryLoanIds(): Promise<string[]> {
+    return this.historyRows.evaluateAll((rows) =>
+      rows.map((row) => row.getAttribute('data-loan-id') ?? ''),
+    );
   }
 
   async clickApplyLoan(): Promise<void> {

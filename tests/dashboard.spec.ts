@@ -24,7 +24,7 @@ test.describe('Dashboard', () => {
     const summed = balances.reduce((sum, balance) => sum + balance, 0);
 
     expect(balances.length).toBeGreaterThan(0);
-    expect(displayedTotal).toBe(summed);
+    expect(displayedTotal).toBeCloseTo(summed, 2);
   });
 
   test('TC-DASH-003 Verify Recent Transactions Widget', async ({ dashboardPage, loginAs }) => {

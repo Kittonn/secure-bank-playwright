@@ -65,7 +65,13 @@ test.describe('Transfer', () => {
     await expect(page).toHaveURL('/bank/transfer/confirmation');
 
     await accountsPage.navigateToAccounts();
-    expect(await accountsPage.getAccountBalance('Everyday Checking')).toBe(fromBefore - 10);
-    expect(await accountsPage.getAccountBalance('High-Yield Savings')).toBe(toBefore + 10);
+    expect(await accountsPage.getAccountBalance('Everyday Checking')).toBeCloseTo(
+      fromBefore - 10,
+      2,
+    );
+    expect(await accountsPage.getAccountBalance('High-Yield Savings')).toBeCloseTo(
+      toBefore + 10,
+      2,
+    );
   });
 });

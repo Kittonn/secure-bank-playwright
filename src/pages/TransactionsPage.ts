@@ -40,6 +40,12 @@ export class TransactionsPage {
     return this.table.getByRole('columnheader', { name });
   }
 
+  async getTransactionIds(): Promise<string[]> {
+    return this.rows.evaluateAll((rows) =>
+      rows.map((row) => row.getAttribute('data-transaction-id') ?? ''),
+    );
+  }
+
   async filterByAccount(accountName: string): Promise<void> {
     await selectOption(this.page, this.accountSelect, accountName);
   }

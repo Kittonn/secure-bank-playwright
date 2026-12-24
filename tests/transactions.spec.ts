@@ -40,6 +40,7 @@ test.describe('Transactions', () => {
 
     await transactionsPage.clickSortByDate();
     let dates = await transactionsPage.getTransactionDates();
+    expect(dates.length).toBeGreaterThan(1);
     expect(dates).toEqual([...dates].sort((a, b) => a - b));
 
     await transactionsPage.clickSortByDate();
@@ -51,19 +52,25 @@ test.describe('Transactions', () => {
     await loginAs();
     await transactionsPage.navigateToTransactions();
 
-    const firstRowOnFirstPage = await transactionsPage.rows.first().innerText();
+    await expect(transactionsPage.paginationInfo).toContainText(/Showing 1–10 of \d+/);
+    await expect(transactionsPage.paginationPrevButton).toBeDisabled();
+    const pageOneIds = await transactionsPage.getTransactionIds();
+    expect(pageOneIds.length).toBeGreaterThan(0);
 
     await transactionsPage.paginationNextButton.click();
-    await expect(transactionsPage.paginationInfo).toContainText(/11–\d+/);
-    await expect(transactionsPage.rows.first()).not.toHaveText(firstRowOnFirstPage, {
-      useInnerText: true,
-    });
+
+    await expect(transactionsPage.paginationInfo).toContainText(/Showing 11–\d+ of \d+/);
+    await expect(transactionsPage.paginationPrevButton).toBeEnabled();
+    await expect(transactionsPage.paginationNextButton).toBeDisabled();
+    const pageTwoIds = await transactionsPage.getTransactionIds();
+    expect(pageTwoIds.length).toBeGreaterThan(0);
+    expect(pageTwoIds.some((id) => pageOneIds.includes(id))).toBe(false);
 
     await transactionsPage.paginationPrevButton.click();
-    await expect(transactionsPage.paginationInfo).toContainText(/\b1–10\b/);
-    await expect(transactionsPage.rows.first()).toHaveText(firstRowOnFirstPage, {
-      useInnerText: true,
-    });
+
+    await expect(transactionsPage.paginationInfo).toContainText(/Showing 1–10 of \d+/);
+    await expect(transactionsPage.paginationPrevButton).toBeDisabled();
+    expect(await transactionsPage.getTransactionIds()).toEqual(pageOneIds);
   });
 
   test('TC-TXN-006 Verify Empty State', async ({ transactionsPage, loginAs }) => {
