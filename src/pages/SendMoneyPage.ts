@@ -17,7 +17,6 @@ export class SendMoneyPage {
   readonly addPayeeButton: Locator;
   readonly amountInput: Locator;
   readonly reviewButton: Locator;
-  readonly successHeading: Locator;
   readonly frozenBanner: Locator;
 
   readonly dialogAddPayee: Locator;
@@ -38,7 +37,6 @@ export class SendMoneyPage {
     this.addPayeeButton = page.getByRole('button', { name: 'Add', exact: true });
     this.amountInput = page.getByRole('spinbutton', { name: 'Amount' });
     this.reviewButton = page.getByRole('button', { name: 'Review & Send' });
-    this.successHeading = page.getByRole('heading', { level: 1, name: /Successfully/i });
     this.frozenBanner = page.getByRole('alert').filter({ hasText: /Sending money is disabled/i });
 
     this.dialogAddPayee = page.getByRole('dialog', { name: 'Add New Payee' });

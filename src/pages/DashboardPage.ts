@@ -1,8 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 
 export class DashboardPage {
-  readonly page: Page;
-
   readonly welcomeMessage: Locator;
   readonly netWorthValue: Locator;
   readonly quickTransfer: Locator;
@@ -13,8 +11,6 @@ export class DashboardPage {
   readonly recentDates: Locator;
 
   constructor(page: Page) {
-    this.page = page;
-
     this.welcomeMessage = page.getByRole('heading', { level: 1, name: /Welcome back/i });
     this.netWorthValue = page.getByTestId('stat-card-net-worth-value');
     this.quickTransfer = page.getByRole('link', { name: /Transfer Money/i });
@@ -24,10 +20,6 @@ export class DashboardPage {
     const recentTable = page.getByRole('table', { name: 'Recent transactions' });
     this.recentRows = recentTable.getByTestId('recent-txn-row');
     this.recentDates = recentTable.getByTestId('recent-txn-date').locator('time');
-  }
-
-  async navigateToDashboard(): Promise<void> {
-    await this.page.goto('/bank/dashboard');
   }
 
   async getRecentTransactionTimestamps(): Promise<number[]> {

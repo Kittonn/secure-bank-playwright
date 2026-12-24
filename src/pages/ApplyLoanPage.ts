@@ -30,7 +30,6 @@ export class ApplyLoanPage {
   readonly dialogConfirmButton: Locator;
 
   readonly historyRows: Locator;
-  readonly historyTotalValue: Locator;
   readonly historyInfo: Locator;
   readonly historyNextButton: Locator;
 
@@ -67,9 +66,6 @@ export class ApplyLoanPage {
     this.historyRows = historyTable
       .getByRole('row')
       .filter({ has: page.getByRole('button', { name: 'Edit Loan' }) });
-    this.historyTotalValue = historyTable
-      .getByRole('row', { name: /Total \(Active\/Pending\)/ })
-      .getByRole('cell', { name: /\$/ });
     this.historyInfo = pagination.getByTestId('loan-history-pagination-info');
     this.historyNextButton = pagination.getByRole('button', { name: 'Next page' });
   }
