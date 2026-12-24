@@ -1,6 +1,7 @@
 import { expect, test as base } from '@playwright/test';
 
 import { authStatePath, type UserName } from '@/config/auth';
+import { AccountDetailPage } from '@/pages/AccountDetailPage';
 import { AccountsPage } from '@/pages/AccountsPage';
 import { ApplyLoanPage } from '@/pages/ApplyLoanPage';
 import { BillPayPage } from '@/pages/BillPayPage';
@@ -14,6 +15,7 @@ type Fixtures = {
   loginPage: LoginPage;
   dashboardPage: DashboardPage;
   accountsPage: AccountsPage;
+  accountDetailPage: AccountDetailPage;
   transferPage: TransferPage;
   sendMoneyPage: SendMoneyPage;
   billPayPage: BillPayPage;
@@ -31,6 +33,9 @@ export const test = base.extend<Fixtures>({
   },
   accountsPage: async ({ page }, use) => {
     await use(new AccountsPage(page));
+  },
+  accountDetailPage: async ({ page }, use) => {
+    await use(new AccountDetailPage(page));
   },
   transferPage: async ({ page }, use) => {
     await use(new TransferPage(page));

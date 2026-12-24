@@ -18,7 +18,9 @@ export class AccountsPage {
     this.page = page;
     const table = page.getByRole('table', { name: 'Accounts' });
     this.rows = table.getByTestId('account-row');
+
     this.frozenBanner = page.getByRole('alert').filter({ hasText: /Account Frozen/i });
+
     this.addAccountButton = page.getByRole('button', { name: 'Add Account' });
     this.addAccountDialog = page.getByRole('dialog', { name: 'Add New Account' });
     this.nameInput = this.addAccountDialog.getByRole('textbox', { name: 'Account Name' });
@@ -38,8 +40,23 @@ export class AccountsPage {
     return this.rows.filter({ hasText: name });
   }
 
-  async getAccountBalance(name: string): Promise<number> {
-    const text = await this.getAccountRow(name).getByRole('cell', { name: /\$/ }).innerText();
+  getOverdrawnBadge(name: string | RegExp): Locator {
+    return this.getAccountRow(name).getByTestId('account-row-overdrawn');
+  }
+
+  async getAccountId(name: string): Promise<string> {
+    const id = await this.getAccountRow(name).getAttribute('data-account-id');
+
+    if (!id) {
+      throw new Error(`Account ID not found for account: ${name}`);
+    }
+
+    return id;
+  }
+
+  async getAccountBalance(name: string | RegExp): Promise<number> {
+    const text = await this.getAccountRow(name).getByTestId('account-row-balance').innerText();
+
     return parseCurrency(text);
   }
 
@@ -49,25 +66,24 @@ export class AccountsPage {
     return texts.map(parseCurrency);
   }
 
-  async openAddAccountDialog(): Promise<void> {
-    await this.addAccountButton.click();
-    await this.addAccountDialog.waitFor();
+  async clickViewAccount(name: string): Promise<void> {
+    await this.getAccountRow(name).getByRole('button', { name: 'View' }).click();
   }
 
-  async fillAddAccountForm(name: string, type: string, startingBalance: string): Promise<void> {
+  async addAccount(name: string, type: string, startingBalance: string): Promise<void> {
+    await this.addAccountButton.click();
+    await this.fillAddAccountForm(name, type, startingBalance);
+    await this.saveButton.click();
+  }
+
+  private async fillAddAccountForm(
+    name: string,
+    type: string,
+    startingBalance: string,
+  ): Promise<void> {
     await this.nameInput.fill(name);
     await selectOption(this.page, this.typeSelect, type);
     await this.startingBalanceInput.fill(startingBalance);
     await this.termsCheckbox.click();
-  }
-
-  async clickAddAccountButton(): Promise<void> {
-    await this.saveButton.click();
-  }
-
-  async addAccount(name: string, type: string, startingBalance: string): Promise<void> {
-    await this.openAddAccountDialog();
-    await this.fillAddAccountForm(name, type, startingBalance);
-    await this.clickAddAccountButton();
   }
 }
