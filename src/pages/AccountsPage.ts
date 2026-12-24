@@ -17,7 +17,7 @@ export class AccountsPage {
   constructor(page: Page) {
     this.page = page;
     const table = page.getByRole('table', { name: 'Accounts' });
-    this.rows = table.getByRole('row').filter({ has: page.getByRole('cell') });
+    this.rows = table.getByTestId('account-row');
     this.frozenBanner = page.getByRole('alert').filter({ hasText: /Account Frozen/i });
     this.addAccountButton = page.getByRole('button', { name: 'Add Account' });
     this.addAccountDialog = page.getByRole('dialog', { name: 'Add New Account' });
@@ -44,7 +44,8 @@ export class AccountsPage {
   }
 
   async getAccountBalances(): Promise<number[]> {
-    const texts = await this.rows.getByRole('cell', { name: /\$/ }).allInnerTexts();
+    const texts = await this.rows.getByTestId('account-row-balance').allInnerTexts();
+
     return texts.map(parseCurrency);
   }
 
