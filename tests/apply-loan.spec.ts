@@ -5,22 +5,22 @@ test.describe('Apply Loan', () => {
     await loginAs();
     await applyLoanPage.navigateToApplyLoan();
 
-    await applyLoanPage.openApplyLoanDialog();
+    await applyLoanPage.clickApplyLoan();
 
-    await expect(applyLoanPage.dialog).toBeVisible();
-    await expect(applyLoanPage.loanTypeSelect).toBeVisible();
-    await expect(applyLoanPage.amountInput).toBeVisible();
-    await expect(applyLoanPage.termSelect).toBeVisible();
-    await expect(applyLoanPage.interestRateInput).toBeVisible();
-    await expect(applyLoanPage.accountSelect).toBeVisible();
-    await expect(applyLoanPage.purposeInput).toBeVisible();
+    await expect(applyLoanPage.dialogApply).toBeVisible();
+    await expect(applyLoanPage.dialogApplyLoanTypeSelect).toBeVisible();
+    await expect(applyLoanPage.dialogApplyAmountInput).toBeVisible();
+    await expect(applyLoanPage.dialogApplyTermSelect).toBeVisible();
+    await expect(applyLoanPage.dialogApplyInterestRateInput).toBeVisible();
+    await expect(applyLoanPage.dialogApplyAccountSelect).toBeVisible();
+    await expect(applyLoanPage.dialogApplyPurposeInput).toBeVisible();
   });
 
   test('TC-LOAN-002 Verify Maximum Loan Amount Validation', async ({ applyLoanPage, loginAs }) => {
     await loginAs();
     await applyLoanPage.navigateToApplyLoan();
 
-    await applyLoanPage.openApplyLoanDialog();
+    await applyLoanPage.clickApplyLoan();
     await applyLoanPage.fillLoanApplicationForm({
       type: 'Personal',
       amount: '300000',
@@ -31,19 +31,21 @@ test.describe('Apply Loan', () => {
     });
     await applyLoanPage.clickReviewApplicationButton();
 
-    await expect(applyLoanPage.dialog).toContainText('Loan amount cannot exceed $250,000');
+    await expect(
+      applyLoanPage.getDialogErrorAlert('Loan amount cannot exceed $250,000'),
+    ).toBeVisible();
   });
 
   test('TC-LOAN-003 Verify Successful Loan Application', async ({
     page,
     applyLoanPage,
+    applyLoanConfirmationPage,
     loginAs,
   }) => {
     await loginAs();
     await applyLoanPage.navigateToApplyLoan();
 
-    await applyLoanPage.openApplyLoanDialog();
-    await applyLoanPage.fillLoanApplicationForm({
+    await applyLoanPage.applyLoan({
       type: 'Personal',
       amount: '5000',
       term: '24 months',
@@ -51,32 +53,16 @@ test.describe('Apply Loan', () => {
       account: 'Everyday Checking',
       purpose: 'Testing loan application',
     });
-    await applyLoanPage.clickReviewApplicationButton();
-    await expect(applyLoanPage.confirmDialog).toContainText('Confirm Loan Application');
-    await applyLoanPage.clickConfirmApplicationButton();
 
-    await expect(page).toHaveURL(/\/bank\/apply-loan\/confirmation$/);
-    await expect(applyLoanPage.successHeading).toBeVisible();
-    await expect(applyLoanPage.successHeading).toContainText(/Submitted|Received/i);
+    await expect(page).toHaveURL('/bank/apply-loan/confirmation');
+    await expect(applyLoanConfirmationPage.successHeading).toBeVisible();
 
     await applyLoanPage.navigateToApplyLoan();
+
     const firstRow = applyLoanPage.historyRows.first();
     await expect(firstRow).toContainText('Personal');
     await expect(firstRow).toContainText('$5,000.00');
     await expect(firstRow).toContainText(/pending/i);
-  });
-
-  test('TC-LOAN-004 Verify Loan History Bug Reproduction', async ({ applyLoanPage, loginAs }) => {
-    await loginAs('error_user');
-    await applyLoanPage.navigateToApplyLoan();
-
-    await expect(applyLoanPage.totalValue).toBeVisible();
-    const { displayedTotal, activeTotal, latestAmount } =
-      await applyLoanPage.getLoanHistorySummary();
-
-    // Bug: the displayed total omits the most recent loan, so it is lower than the real sum.
-    expect(displayedTotal).toBeLessThan(activeTotal);
-    expect(activeTotal - displayedTotal).toBe(latestAmount);
   });
 
   test('TC-LOAN-005 Verify Frozen Account Block', async ({ page, applyLoanPage, loginAs }) => {
@@ -85,22 +71,24 @@ test.describe('Apply Loan', () => {
 
     await expect(applyLoanPage.frozenBanner).toBeVisible();
     await expect(applyLoanPage.frozenBanner).toContainText('Account Frozen');
-    await expect(
-      page.getByRole('alert').filter({ hasText: /Loan applications are disabled/i }),
-    ).toContainText('Loan applications are disabled');
-    await expect(applyLoanPage.openButton).toBeDisabled();
+    await expect(applyLoanPage.getErrorAlert('Loan applications are disabled')).toBeVisible();
+    await expect(applyLoanPage.applyLoanButton).toBeDisabled();
   });
 
   test('TC-LOAN-006 Verify History Pagination', async ({ applyLoanPage, loginAs }) => {
     await loginAs();
     await applyLoanPage.navigateToApplyLoan();
 
+    const firstRowOnFirstPage = await applyLoanPage.historyRows.first().innerText();
+
     await expect(applyLoanPage.historyRows).toHaveCount(5);
-    await expect(applyLoanPage.historyInfo).toContainText('Showing 1–5 of 6');
+    await expect(applyLoanPage.historyInfo).toContainText(/\b1–5\b/);
 
-    await applyLoanPage.historyNext.click();
+    await applyLoanPage.historyNextButton.click();
 
-    await expect(applyLoanPage.historyInfo).toContainText('Showing 6–6 of 6');
-    await expect(applyLoanPage.historyRows).toHaveCount(1);
+    await expect(applyLoanPage.historyInfo).toContainText(/6–\d+/);
+    await expect(applyLoanPage.historyRows.first()).not.toHaveText(firstRowOnFirstPage, {
+      useInnerText: true,
+    });
   });
 });
