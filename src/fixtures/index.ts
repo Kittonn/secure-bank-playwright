@@ -9,6 +9,7 @@ import { DashboardPage } from '@/pages/DashboardPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { SendMoneyPage } from '@/pages/SendMoneyPage';
 import { TransactionsPage } from '@/pages/TransactionsPage';
+import { TransferConfirmationPage } from '@/pages/TransferConfirmationPage';
 import { TransferPage } from '@/pages/TransferPage';
 
 type Fixtures = {
@@ -17,6 +18,7 @@ type Fixtures = {
   accountsPage: AccountsPage;
   accountDetailPage: AccountDetailPage;
   transferPage: TransferPage;
+  transferConfirmationPage: TransferConfirmationPage;
   sendMoneyPage: SendMoneyPage;
   billPayPage: BillPayPage;
   transactionsPage: TransactionsPage;
@@ -39,6 +41,9 @@ export const test = base.extend<Fixtures>({
   },
   transferPage: async ({ page }, use) => {
     await use(new TransferPage(page));
+  },
+  transferConfirmationPage: async ({ page }, use) => {
+    await use(new TransferConfirmationPage(page));
   },
   sendMoneyPage: async ({ page }, use) => {
     await use(new SendMoneyPage(page));

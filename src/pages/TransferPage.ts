@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 
-import { selectOption, todayISO } from './helpers';
+import { selectOption } from './helpers';
 
 export class TransferPage {
   readonly page: Page;
@@ -12,7 +12,6 @@ export class TransferPage {
   readonly reviewButton: Locator;
   readonly confirmDialog: Locator;
   readonly confirmButton: Locator;
-  readonly successHeading: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -24,11 +23,14 @@ export class TransferPage {
     this.reviewButton = page.getByRole('button', { name: 'Review Transfer' });
     this.confirmDialog = page.getByRole('dialog', { name: 'Confirm Transfer' });
     this.confirmButton = this.confirmDialog.getByRole('button', { name: 'Confirm Transfer' });
-    this.successHeading = page.getByRole('heading', { level: 1, name: 'Transfer Successful' });
   }
 
   async navigateToTransfer(): Promise<void> {
     await this.page.goto('/bank/transfer');
+  }
+
+  getErrorAlert(message: string): Locator {
+    return this.page.getByRole('alert').filter({ hasText: message });
   }
 
   async selectFromAccount(accountName: string): Promise<void> {
@@ -49,24 +51,14 @@ export class TransferPage {
     await this.reviewButton.click();
   }
 
-  async clickConfirmTransferButton(): Promise<void> {
-    await this.confirmDialog.waitFor();
-    await this.confirmButton.click();
-  }
-
-  async completeTransfer(from: string, to: string, amount: string): Promise<void> {
+  async transfer(from: string, to: string, amount: string): Promise<void> {
     await this.fillTransferForm(from, to, amount);
     await this.clickReviewTransferButton();
-    await this.clickConfirmTransferButton();
+    await this.confirmButton.click();
   }
 
   async scheduleTransferFor(date: string): Promise<void> {
     await this.scheduledRadio.click();
     await this.scheduledDateInput.fill(date);
-  }
-
-  async scheduleTransferForToday(): Promise<void> {
-    await this.scheduledRadio.click();
-    await this.scheduledDateInput.fill(todayISO());
   }
 }
