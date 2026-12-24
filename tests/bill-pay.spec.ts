@@ -7,8 +7,9 @@ test.describe('Bill Pay', () => {
     await billPayPage.navigateToBillPay();
 
     await expect(billPayPage.fromSelect).toBeVisible();
-    await expect(billPayPage.billerSearchInput).toBeVisible();
+    await expect(billPayPage.billerSelect).toBeVisible();
     await expect(billPayPage.amountInput).toBeVisible();
+    await expect(billPayPage.paymentDateInput).toBeVisible();
     await expect(billPayPage.reviewButton).toBeVisible();
   });
 

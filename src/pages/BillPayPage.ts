@@ -14,12 +14,12 @@ export class BillPayPage {
   readonly page: Page;
 
   readonly fromSelect: Locator;
-  readonly billerSearchInput: Locator;
+  readonly billerSelect: Locator;
   readonly addBillerButton: Locator;
   readonly amountInput: Locator;
   readonly paymentDateInput: Locator;
-  readonly reviewButton: Locator;
   readonly memoInput: Locator;
+  readonly reviewButton: Locator;
 
   readonly dialogAddBiller: Locator;
   readonly dialogAddBillerNameInput: Locator;
@@ -33,7 +33,7 @@ export class BillPayPage {
     this.page = page;
 
     this.fromSelect = page.getByRole('combobox', { name: 'From Account' });
-    this.billerSearchInput = page.getByRole('combobox', { name: 'Biller' });
+    this.billerSelect = page.getByRole('combobox', { name: 'Biller' });
     this.addBillerButton = page.getByRole('button', { name: 'Add', exact: true });
     this.amountInput = page.getByRole('spinbutton', { name: 'Amount' });
     this.paymentDateInput = page.getByLabel('Payment Date');
@@ -66,7 +66,7 @@ export class BillPayPage {
   }
 
   async selectBiller(name: string): Promise<void> {
-    await selectOption(this.page, this.billerSearchInput, name);
+    await selectOption(this.page, this.billerSelect, name);
   }
 
   async fillPaymentForm({
