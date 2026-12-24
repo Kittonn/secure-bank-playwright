@@ -2,71 +2,96 @@ import type { Locator, Page } from '@playwright/test';
 
 import { selectOption } from './helpers';
 
+type PaymentDetails = {
+  fromAccount: string;
+  biller: string;
+  amount: string;
+  date: string;
+  memo?: string;
+};
+
 export class BillPayPage {
   readonly page: Page;
+
   readonly fromSelect: Locator;
   readonly billerSearchInput: Locator;
   readonly addBillerButton: Locator;
   readonly amountInput: Locator;
   readonly paymentDateInput: Locator;
   readonly reviewButton: Locator;
-  readonly confirmDialog: Locator;
-  readonly confirmButton: Locator;
-  readonly successHeading: Locator;
-  readonly addBillerDialog: Locator;
-  readonly billerNameInput: Locator;
-  readonly billerReferenceInput: Locator;
-  readonly saveBillerButton: Locator;
+  readonly memoInput: Locator;
+
+  readonly dialogAddBiller: Locator;
+  readonly dialogAddBillerNameInput: Locator;
+  readonly dialogAddBillerReferenceInput: Locator;
+  readonly dialogAddBillerSaveButton: Locator;
+
+  readonly dialogConfirm: Locator;
+  readonly dialogConfirmButton: Locator;
 
   constructor(page: Page) {
     this.page = page;
+
     this.fromSelect = page.getByRole('combobox', { name: 'From Account' });
     this.billerSearchInput = page.getByRole('combobox', { name: 'Biller' });
     this.addBillerButton = page.getByRole('button', { name: 'Add', exact: true });
     this.amountInput = page.getByRole('spinbutton', { name: 'Amount' });
     this.paymentDateInput = page.getByLabel('Payment Date');
+    this.memoInput = page.getByRole('textbox', { name: /Memo/i });
     this.reviewButton = page.getByRole('button', { name: 'Review Payment' });
-    this.confirmDialog = page.getByRole('dialog', { name: 'Confirm Bill Payment' });
-    this.confirmButton = this.confirmDialog.getByRole('button', { name: 'Confirm Payment' });
-    this.successHeading = page.getByRole('heading', { level: 1, name: /Scheduled|Successful/i });
-    this.addBillerDialog = page.getByRole('dialog', { name: 'Add New Biller' });
-    this.billerNameInput = this.addBillerDialog.getByRole('textbox', { name: 'Biller Name' });
-    this.billerReferenceInput = this.addBillerDialog.getByPlaceholder('e.g. ACC-0042');
-    this.saveBillerButton = this.addBillerDialog.getByRole('button', { name: 'Add Biller' });
+
+    this.dialogAddBiller = page.getByRole('dialog', { name: 'Add New Biller' });
+    this.dialogAddBillerNameInput = this.dialogAddBiller.getByRole('textbox', {
+      name: 'Biller Name',
+    });
+    this.dialogAddBillerReferenceInput = this.dialogAddBiller.getByPlaceholder('e.g. ACC-0042');
+    this.dialogAddBillerSaveButton = this.dialogAddBiller.getByRole('button', {
+      name: 'Add Biller',
+    });
+
+    this.dialogConfirm = page.getByRole('dialog', { name: 'Confirm Bill Payment' });
+    this.dialogConfirmButton = this.dialogConfirm.getByRole('button', { name: 'Confirm Payment' });
   }
 
   async navigateToBillPay(): Promise<void> {
     await this.page.goto('/bank/bill-pay');
   }
 
+  getErrorAlert(message: string): Locator {
+    return this.page.getByRole('alert').filter({ hasText: message });
+  }
+
   async selectFromAccount(accountName: string): Promise<void> {
     await selectOption(this.page, this.fromSelect, accountName);
   }
 
-  async selectBiller(search: string, optionText: string | RegExp): Promise<void> {
+  async selectBiller(name: string): Promise<void> {
     await this.billerSearchInput.click();
-    await this.billerSearchInput.fill(search);
-    await this.page.getByRole('option', { name: optionText }).first().click();
+    await this.page.getByRole('option', { name: name }).first().click();
   }
 
-  async openAddBillerDialog(): Promise<void> {
-    await this.addBillerButton.click();
-    await this.addBillerDialog.waitFor();
-  }
+  async fillPaymentForm({
+    fromAccount,
+    biller,
+    amount,
+    date,
+    memo,
+  }: PaymentDetails): Promise<void> {
+    await this.selectFromAccount(fromAccount);
+    await this.selectBiller(biller);
+    await this.amountInput.fill(amount);
+    await this.paymentDateInput.fill(date);
 
-  async fillAddBillerForm(name: string, reference: string): Promise<void> {
-    await this.billerNameInput.fill(name);
-    await this.billerReferenceInput.fill(reference);
-  }
-
-  async clickAddBillerButton(): Promise<void> {
-    await this.saveBillerButton.click();
+    if (memo) {
+      await this.memoInput.fill(memo);
+    }
   }
 
   async addBiller(name: string, reference: string): Promise<void> {
-    await this.openAddBillerDialog();
-    await this.fillAddBillerForm(name, reference);
-    await this.clickAddBillerButton();
+    await this.addBillerButton.click();
+    await this.dialogAddBillerNameInput.fill(name);
+    await this.dialogAddBillerReferenceInput.fill(reference);
+    await this.dialogAddBillerSaveButton.click();
   }
 
   async clickReviewPaymentButton(): Promise<void> {
@@ -74,7 +99,12 @@ export class BillPayPage {
   }
 
   async clickConfirmPaymentButton(): Promise<void> {
-    await this.confirmDialog.waitFor();
-    await this.confirmButton.click();
+    await this.dialogConfirmButton.click();
+  }
+
+  async payBill(details: PaymentDetails): Promise<void> {
+    await this.fillPaymentForm(details);
+    await this.clickReviewPaymentButton();
+    await this.clickConfirmPaymentButton();
   }
 }

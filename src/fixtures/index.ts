@@ -4,6 +4,7 @@ import { authStatePath, type UserName } from '@/config/auth';
 import { AccountDetailPage } from '@/pages/AccountDetailPage';
 import { AccountsPage } from '@/pages/AccountsPage';
 import { ApplyLoanPage } from '@/pages/ApplyLoanPage';
+import { BillPayConfirmationPage } from '@/pages/BillPayConfirmationPage';
 import { BillPayPage } from '@/pages/BillPayPage';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { LoginPage } from '@/pages/LoginPage';
@@ -23,6 +24,7 @@ type Fixtures = {
   sendMoneyPage: SendMoneyPage;
   sendMoneyConfirmationPage: SendMoneyConfirmationPage;
   billPayPage: BillPayPage;
+  billPayConfirmationPage: BillPayConfirmationPage;
   transactionsPage: TransactionsPage;
   applyLoanPage: ApplyLoanPage;
   loginAs: (user?: UserName) => Promise<void>;
@@ -55,6 +57,9 @@ export const test = base.extend<Fixtures>({
   },
   billPayPage: async ({ page }, use) => {
     await use(new BillPayPage(page));
+  },
+  billPayConfirmationPage: async ({ page }, use) => {
+    await use(new BillPayConfirmationPage(page));
   },
   transactionsPage: async ({ page }, use) => {
     await use(new TransactionsPage(page));
